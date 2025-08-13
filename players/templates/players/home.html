@@ -1,0 +1,363 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Footballer Stats Comparison</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #0a0a0d;
+            color: #ffffff;
+        }
+
+        header {
+            background-color: #0a0a0d;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 28px;
+            color: #00aaff;
+        }
+
+        nav a, nav button {
+            color: #ffffff;
+            text-decoration: none;
+            margin-left: 15px;
+            padding: 8px 12px;
+            border: none;
+            background-color: #00aaff;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        nav a:hover, nav button:hover {
+            background-color: #e65c00;
+        }
+
+        .welcome {
+            display: flex;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .intro {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .intro h2 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .moto {
+            font-size: 18px;
+            color: #aaa;
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+
+        .intro button {
+            margin: 10px 10px;
+            padding: 12px 25px;
+            font-size: 16px;
+            border: none;
+            border-radius: 25px;
+            background-color: #1e90ff;
+            color: #fff;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .intro button:hover {
+            background-color: #1565c0;
+        }
+
+        /* Compare Section */
+        .compare-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            background-color: #111114;
+            padding: 60px 30px 30px 30px;
+            border-radius: 10px;
+            position: relative;
+            margin-bottom: 40px;
+        }
+
+        .player {
+            width: 40%;
+            text-align: center;
+        }
+
+        .player img {
+            width: 100%;
+            max-width: 300px;
+            border-radius: 50%;
+            transform: translateY(-50px);
+        }
+
+        .vs-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .vs-button {
+            font-size: 24px;
+            padding: 15px 30px;
+            background-color: #ff6f00;
+            color: #ffffff;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .vs-button:hover {
+            background-color: #e65c00;
+        }
+
+        .rivalry-line {
+            color: #ffcc00; /* gold */
+            font-weight: bold;
+            font-size: 18px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        /* Numeric Progress Bars */
+        .numeric-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 200px;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .stat span {
+            font-size: 14px;
+            color: #aaa;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            position: relative;
+            width: 100%;
+            height: 20px;
+            background-color: #222;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #fff;
+            border-radius: 10px;
+        }
+
+        .progress-messi { background-color: #00d5d5; }
+        .progress-ronaldo { background-color: #ff2f75; }
+
+        .stats-section {
+            text-align: center;
+            padding: 40px;
+            background-color: #111114;
+            border-radius: 10px;
+            margin-bottom: 40px;
+        }
+
+        .stats-section h3 {
+            margin-bottom: 30px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 50px;
+            background-color: #0a0a0d;
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Footballer Stats</h1>
+        <nav>
+            <div class="welcome">
+                {% if user.is_authenticated %}
+                    <span>Welcome, {{ user.username }}!</span>
+                    <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}">Login</a>
+                    <a href="{% url 'signup' %}">Sign Up</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <!-- Intro Section -->
+        <div class="intro">
+            <h2>Compare Any Players!</h2>
+            <p class="moto">Start comparing players from around the world.</p>
+            <button>Compare Players</button>
+            <button>View Stats</button>
+        </div>
+
+        <!-- Hero Example: Messi vs Ronaldo -->
+        <div id="compare" class="compare-section">
+            <!-- Messi -->
+            <div class="player">
+                <img src="{% static 'images/messi.png' %}" alt="Messi">
+                <h3>Messi</h3>
+            </div>
+
+            <!-- VS + Rivalry Line + Progress Bars -->
+            <div class="vs-section">
+                <div class="rivalry-line">The Ultimate Comparison</div>
+
+                <div class="numeric-stats">
+                    <div class="stat">
+                        <span>Matches</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-messi" style="width:48%;">950</div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-ronaldo" style="width:50%;">1000</div>
+                        </div>
+                    </div>
+                    <div class="stat">
+                        <span>Goals</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-messi" style="width:37.5%;">750</div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-ronaldo" style="width:40%;">800</div>
+                        </div>
+                    </div>
+                    <div class="stat">
+                        <span>Assists</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-messi" style="width:15%;">300</div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-ronaldo" style="width:11%;">220</div>
+                        </div>
+                    </div>
+                    <div class="stat">
+                        <span>Trophies</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-messi" style="width:20%;">40</div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-ronaldo" style="width:19%;">38</div>
+                        </div>
+                    </div>
+                </div>
+
+                
+            </div>
+
+            <!-- Ronaldo -->
+            <div class="player">
+                <img src="{% static 'images/ronaldo.png' %}" alt="Ronaldo">
+                <h3>Ronaldo</h3>
+            </div>
+        </div>
+
+        <!-- Featured Stats Graph -->
+        <div id="stats" class="stats-section">
+            <h3>Featured Stats (Example)</h3>
+            <canvas id="statsChart" width="600" height="300"></canvas>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2025 Footballer Stats Comparison. All rights reserved.
+    </footer>
+
+    <script>
+        const ctx = document.getElementById('statsChart').getContext('2d');
+        const statsChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Matches', 'Goals', 'Assists', 'Dribbles', 'Pass Accuracy', 'Trophies'],
+                datasets: [
+                    {
+                        label: 'Messi',
+                        data: [950, 750, 300, 250, 90, 40],
+                        borderColor: '#00d5d5',
+                        backgroundColor: 'rgba(0, 213, 213, 0.2)',
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Ronaldo',
+                        data: [1000, 800, 220, 200, 85, 38],
+                        borderColor: '#ff2f75',
+                        backgroundColor: 'rgba(255, 47, 117, 0.2)',
+                        fill: true,
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#ffffff'
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#ffffff' },
+                        grid: { color: '#444' }
+                    },
+                    y: {
+                        ticks: { color: '#ffffff' },
+                        grid: { color: '#444' },
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
